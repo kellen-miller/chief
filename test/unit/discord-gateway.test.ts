@@ -38,7 +38,7 @@ function createGateway() {
     client,
     guildId: 'guild',
     logger,
-    orchestrator: {} as ConversationOrchestrator,
+    orchestrator: {} as unknown as ConversationOrchestrator,
     reconciliation: () => ({ reconcileAfterGap }),
     token: 'unused',
     voice: { join: vi.fn(), leave: vi.fn() },

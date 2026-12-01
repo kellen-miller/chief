@@ -5,6 +5,7 @@ import {
   Client,
   Events,
   GatewayIntentBits,
+  MessageFlags,
   Partials,
   PermissionFlagsBits,
   type ChatInputCommandInteraction,
@@ -350,7 +351,7 @@ export class DiscordGateway {
     ) {
       await interaction.reply({
         content: 'Chief is unavailable here, Mr. President',
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
       return;
     }
@@ -374,7 +375,7 @@ export class DiscordGateway {
           await interaction.reply({
             content:
               'Join the configured main voice channel first, Mr. President',
-            ephemeral: true,
+            flags: MessageFlags.Ephemeral,
           });
           break;
         }
@@ -395,7 +396,7 @@ export class DiscordGateway {
       default:
         await interaction.reply({
           content: 'Unknown command, Mr. President',
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         });
     }
   }
