@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
-import { PassThrough } from 'node:stream';
-import type { ClientRequest, IncomingMessage } from 'node:http';
+import { IncomingMessage, type ClientRequest } from 'node:http';
+import { Socket } from 'node:net';
 
 import { describe, expect, it } from 'vitest';
 
@@ -218,14 +218,15 @@ function fakeRequestFactory(responses: FakeResponse[]): SafeRequestFactory {
       socket.emit('connect');
       const next = responses.shift();
       if (next === undefined) throw new Error('missing fake response');
-      const response = new PassThrough() as PassThrough & IncomingMessage;
+      const response = new IncomingMessage(new Socket());
       response.statusCode = next.status;
       response.headers = {
         'content-type': next.contentType,
         ...(next.location === undefined ? {} : { location: next.location }),
       };
       onResponse(response);
-      response.end(Buffer.from(next.body));
+      response.push(Buffer.from(next.body));
+      response.push(null);
     };
     return outgoing as unknown as ClientRequest;
   };
