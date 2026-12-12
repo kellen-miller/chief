@@ -39,7 +39,9 @@ export function execCommand(
     },
     input: options.input,
     stdio: options.inherit ? 'inherit' : 'pipe',
-    timeout: options.timeout ?? 25_000,
+    // gcloud takes ~10s to start on the e2-micro host and far longer when its
+    // CPU is throttled, so it gets a wider default than other host commands.
+    timeout: options.timeout ?? (command === 'gcloud' ? 120_000 : 25_000),
     maxBuffer: 8 * 1024 * 1024,
   });
   if ((result.error || result.status !== 0) && !options.allowFailure) {
