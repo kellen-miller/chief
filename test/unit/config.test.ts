@@ -27,7 +27,8 @@ describe('loadConfig', () => {
         embedding: 'text-embedding-3-small',
         memory: 'gpt-6-luna',
         text: 'gpt-6-luna',
-        transcription: 'gpt-4o-mini-transcribe-2025-12-15',
+        transcription: 'gpt-transcribe',
+        voiceTranscription: 'gpt-live-transcribe',
         voice: 'gpt-realtime-2.1-mini',
       },
       pricing: {
