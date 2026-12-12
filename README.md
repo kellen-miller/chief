@@ -25,11 +25,10 @@ SQLite is deliberate: Chief is a single process with a small private-server data
 ## Local development
 
 ```bash
-corepack enable
-corepack prepare pnpm@11.9.0 --activate
+mise install # node, pnpm, sqlc, terraform (see mise.toml)
 pnpm install --frozen-lockfile
 cp .env.example .env
-pnpm generate:sql # requires sqlc 1.31.1
+pnpm generate:sql # sqlc 1.31.1 via mise
 pnpm verify
 pnpm chief -- smoke
 ```
