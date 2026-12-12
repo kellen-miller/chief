@@ -149,6 +149,30 @@ describe('container startup recovery preflight', () => {
     expect(commands).toContain('docker run --name chief');
   });
 
+  it('ignores directory headings in the recursive bucket listing', async () => {
+    const fixture = await createFixture();
+    const journal = 'gs://chief-backups/forget-journal/v1/entry.json#101';
+    const listing = [
+      'gs://chief-backups/:',
+      'gs://chief-backups/chief.db#7',
+      '',
+      'gs://chief-backups/forget-journal/:',
+      '',
+      'gs://chief-backups/forget-journal/v1/:',
+      journal,
+    ].join('\n');
+
+    const result = await runContainer(fixture, undefined, {
+      database: 'chief-v1',
+      journalObjects: listing,
+      target: 'chief-v1',
+    });
+
+    expect(result.code, result.stderr).toBe(0);
+    const commands = await readFile(fixture.commandLog, 'utf8');
+    expect(commands).toContain(`storage cp ${journal}`);
+  });
+
   it('replays every retained generation without overwriting downloads', async () => {
     const fixture = await createFixture();
     const firstGeneration =

@@ -29,7 +29,14 @@ export function execCommand(
 ): string {
   const result = spawnSync(command, args, {
     encoding: 'utf8',
-    env: { ...process.env, LC_ALL: 'C', TZ: 'UTC' },
+    // gcloud otherwise writes a log file per call under /root/.config, which
+    // filled the boot disk while the service was crash-looping.
+    env: {
+      ...process.env,
+      CLOUDSDK_CORE_DISABLE_FILE_LOGGING: 'true',
+      LC_ALL: 'C',
+      TZ: 'UTC',
+    },
     input: options.input,
     stdio: options.inherit ? 'inherit' : 'pipe',
     timeout: options.timeout ?? 25_000,
