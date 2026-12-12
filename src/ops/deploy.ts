@@ -216,7 +216,27 @@ export function deploy(arguments_: readonly string[]): void {
 
     if (cleanupReady) {
       try {
-        execCommand('docker', ['image', 'prune', '--force']);
+        // Digest-pulled images are never dangling, so `image prune` keeps them
+        // all; remove every image except the running and rollback ones.
+        // A first deploy has no rollback tag; in-use images refuse `rm` anyway.
+        const keep = new Set(
+          [image, 'chief:rollback']
+            .map((reference) =>
+              execCommand(
+                'docker',
+                ['image', 'inspect', '--format', '{{.Id}}', reference],
+                { allowFailure: true },
+              ).trim(),
+            )
+            .filter(Boolean),
+        );
+        const stale = new Set(
+          execCommand('docker', ['image', 'ls', '--no-trunc', '--quiet'])
+            .split('\n')
+            .filter((id) => id && !keep.has(id)),
+        );
+        for (const id of stale)
+          execCommand('docker', ['image', 'rm', id], { allowFailure: true });
       } catch {
         process.stderr.write(
           '{"msg":"chief_image_cleanup_failed","stage":"prune"}\n',

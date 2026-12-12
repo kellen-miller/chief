@@ -74,9 +74,11 @@ describe('deploy transaction', { timeout: 20_000 }, () => {
       code: 'ENOENT',
     });
     const rollbackTag = `docker image tag ${previous} chief:rollback`;
-    const prune = 'docker image prune --force';
+    const prune = 'docker image rm sha256:old';
     expect(commands).toContain(rollbackTag);
     expect(commands.indexOf(rollbackTag)).toBeLessThan(commands.indexOf(prune));
+    expect(commands).not.toContain('docker image rm sha256:current');
+    expect(commands).not.toContain('docker image rm sha256:rollback');
   });
 
   it('restores the old digest and database when candidate health fails', async () => {
@@ -97,7 +99,7 @@ describe('deploy transaction', { timeout: 20_000 }, () => {
     expect(maintenance.ended).toBeGreaterThanOrEqual(maintenance.started);
     const commands = await readFile(fixture.commandLog, 'utf8');
     expect(commands).not.toContain('docker image tag');
-    expect(commands).not.toContain('docker image prune');
+    expect(commands).not.toContain('docker image rm');
   });
 
   it('keeps a healthy deploy when rollback tagging fails', async () => {
@@ -108,7 +110,7 @@ describe('deploy transaction', { timeout: 20_000 }, () => {
     expect(result.stderr).toContain('chief_image_cleanup_failed');
     const commands = await readFile(fixture.commandLog, 'utf8');
     expect(commands).toContain(`docker image tag ${previous} chief:rollback`);
-    expect(commands).not.toContain('docker image prune');
+    expect(commands).not.toContain('docker image rm');
   });
 
   it('keeps the rollback tag when image pruning fails', async () => {
@@ -121,7 +123,8 @@ describe('deploy transaction', { timeout: 20_000 }, () => {
     );
     const commands = await readFile(fixture.commandLog, 'utf8');
     expect(commands).toContain(`docker image tag ${previous} chief:rollback`);
-    expect(commands).toContain('docker image prune --force');
+    expect(commands).toContain('docker image ls --no-trunc --quiet');
+    expect(commands).not.toContain('docker image rm');
   });
 
   it('never starts the old image against a new database without a backup', async () => {
@@ -239,7 +242,10 @@ case "$command_name" in
   pull|stop) exit 0 ;;
   image)
     if [[ "\${1:-}" == tag && "\${FAIL_TAG:-0}" == 1 ]]; then exit 1; fi
-    if [[ "\${1:-}" == prune && "\${FAIL_PRUNE:-0}" == 1 ]]; then exit 1; fi
+    if [[ "\${1:-}" == ls && "\${FAIL_PRUNE:-0}" == 1 ]]; then exit 1; fi
+    if [[ "\${1:-}" == inspect && "\${*: -1}" == chief:rollback ]]; then printf 'sha256:rollback\\n'; fi
+    if [[ "\${1:-}" == inspect && "\${*: -1}" != chief:rollback ]]; then printf 'sha256:current\\n'; fi
+    if [[ "\${1:-}" == ls ]]; then printf 'sha256:old\\nsha256:current\\nsha256:rollback\\n'; fi
     exit 0
     ;;
   run)

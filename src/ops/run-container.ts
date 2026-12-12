@@ -63,8 +63,11 @@ export function runContainer(): void {
         `gs://${bucket}/`,
       ])
         .split('\n')
-        .filter((object) =>
-          object.startsWith(`gs://${bucket}/forget-journal/v1/`),
+        // Recursive listings include "gs://…/dir/:" headings; keep objects only.
+        .filter(
+          (object) =>
+            object.startsWith(`gs://${bucket}/forget-journal/v1/`) &&
+            !object.endsWith(':'),
         ),
     ),
   ].sort();
