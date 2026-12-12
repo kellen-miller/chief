@@ -159,6 +159,7 @@ export async function startChief(config: ChiefConfig): Promise<ChiefRuntime> {
       searchCallUsd: config.pricing.searchCall,
     },
     transcriptionModel: config.models.transcription,
+    voiceTranscriptionModel: config.models.voiceTranscription,
     transcriptionPricing: {
       fallbackPerMinuteUsd: config.pricing.transcriptionFallbackMinute,
       inputPerMillionUsd: config.pricing.transcriptionInput,

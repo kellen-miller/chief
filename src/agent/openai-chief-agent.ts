@@ -132,6 +132,7 @@ export interface OpenAiChiefAgentOptions {
   readonly transcribeAudio?: TranscribeAudio;
   readonly transcriptionPricing?: TranscriptionPricing;
   readonly transcriptionModel?: string;
+  readonly voiceTranscriptionModel?: string;
   readonly voiceFactory?: VoiceFactory;
   readonly voiceModel?: string;
   readonly voiceName?: string;
@@ -201,9 +202,9 @@ export class OpenAiChiefAgent implements ChiefAgent {
       options.transcribeAudio ??
       createOpenAiTranscriber(
         options.apiKey,
-        options.transcriptionModel ?? 'gpt-4o-mini-transcribe-2025-12-15',
+        options.transcriptionModel ?? 'gpt-transcribe',
         options.transcriptionPricing ?? {
-          fallbackPerMinuteUsd: 0.003,
+          fallbackPerMinuteUsd: 0.0045,
           inputPerMillionUsd: 1.25,
           outputPerMillionUsd: 5,
         },
@@ -230,7 +231,7 @@ export class OpenAiChiefAgent implements ChiefAgent {
           },
           request,
           transcriptionModel:
-            options.transcriptionModel ?? 'gpt-4o-mini-transcribe-2025-12-15',
+            options.voiceTranscriptionModel ?? 'gpt-live-transcribe',
           voice: options.voiceName ?? 'cedar',
         }));
   }

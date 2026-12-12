@@ -40,7 +40,7 @@ export function createOpenAiTranscriber(
     const response = await client.audio.transcriptions.create(
       {
         file: await toFile(wav, 'utterance.wav', { type: 'audio/wav' }),
-        language: request.language,
+        languages: [request.language],
         model,
       },
       {
@@ -167,7 +167,7 @@ export function createRealtimeSessionOptions(
         input: {
           format: { rate: 24_000, type: 'audio/pcm' as const },
           transcription: {
-            language: 'en',
+            languages: ['en'],
             model: options.transcriptionModel,
           },
           turnDetection: null,

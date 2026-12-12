@@ -26,11 +26,12 @@ const environmentSchema = z.object({
   CHIEF_MODEL_EMBEDDING: z.string().min(1).default('text-embedding-3-small'),
   CHIEF_MODEL_MEMORY: z.string().min(1).default('gpt-6-luna'),
   CHIEF_MODEL_TEXT: z.string().min(1).default(DEFAULT_TEXT_MODEL),
-  CHIEF_MODEL_TRANSCRIPTION: z
+  CHIEF_MODEL_TRANSCRIPTION: z.string().min(1).default('gpt-transcribe'),
+  CHIEF_MODEL_VOICE: z.string().min(1).default('gpt-realtime-2.1-mini'),
+  CHIEF_MODEL_VOICE_TRANSCRIPTION: z
     .string()
     .min(1)
-    .default('gpt-4o-mini-transcribe-2025-12-15'),
-  CHIEF_MODEL_VOICE: z.string().min(1).default('gpt-realtime-2.1-mini'),
+    .default('gpt-live-transcribe'),
   CHIEF_PRICE_EMBEDDING_INPUT: z.coerce.number().nonnegative().default(0.02),
   CHIEF_PRICE_MEMORY_INPUT: z.coerce.number().nonnegative().default(0.1),
   CHIEF_PRICE_MEMORY_OUTPUT: z.coerce.number().nonnegative().default(0.5),
@@ -45,7 +46,7 @@ const environmentSchema = z.object({
   CHIEF_PRICE_TRANSCRIPTION_FALLBACK_MINUTE: z.coerce
     .number()
     .nonnegative()
-    .default(0.003),
+    .default(0.0045),
   CHIEF_PRICE_TRANSCRIPTION_INPUT: z.coerce
     .number()
     .nonnegative()
@@ -88,6 +89,7 @@ export interface ChiefConfig {
     readonly memory: string;
     readonly text: string;
     readonly transcription: string;
+    readonly voiceTranscription: string;
     readonly voice: string;
   };
   readonly openAiApiKey: string;
@@ -155,6 +157,7 @@ export function loadConfig(
       memory: value.CHIEF_MODEL_MEMORY,
       text: value.CHIEF_MODEL_TEXT,
       transcription: value.CHIEF_MODEL_TRANSCRIPTION,
+      voiceTranscription: value.CHIEF_MODEL_VOICE_TRANSCRIPTION,
       voice: value.CHIEF_MODEL_VOICE,
     },
     openAiApiKey: value.OPENAI_API_KEY,
